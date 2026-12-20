@@ -62,7 +62,7 @@ Follow the [director plan](new-game-plus-director.md). Start in observation mode
 
 ## Independent fixes and deferred experiments
 
-- **Door synchronization.** Reproduce split door halves on a copied save. Test locked, scripted and interlocked doors as negative controls. Keep separate from corpse handling.
+- **[Door synchronization](../modules/door-sync/README.md).** Ported independently of corpse handling. Verified recovery on a copied Communications save and the locked state on a fresh map on Apple Silicon. Next check scripted interlocks in a live campaign.
 - **Security camera feeds.** Ported to the fork and submitted as [upstream PR #1111](https://github.com/RobertBeckebans/RBDOOM-3-BFG/pull/1111). See [verification notes](engine-findings.md#security-camera-feeds).
 - **Mip generation.** The old multi-view crash involved exhausting 16 constant-buffer versions. The [current pass](../neo/renderer/Passes/MipMapGenPass.h) uses 32. Measure peak use in a multi-view scene before considering the legacy increase to 128. Submit reproducible general fixes independently.
 - **MetalFX.** Park the spatial upscaling experiment. Motion artifacts and a platform-specific implementation make it unsuitable as a shared requirement. Revisit only with a portable fallback and repeatable visual comparisons.

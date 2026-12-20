@@ -3663,6 +3663,10 @@ void idDoor::Save( idSaveGame* savefile ) const
 	savefile->WriteObject( companionDoor );
 }
 
+#ifdef RBDOOM_DOOR_SYNC
+#include "../../modules/door-sync/repair.inl"
+#endif
+
 /*
 ================
 idDoor::Restore

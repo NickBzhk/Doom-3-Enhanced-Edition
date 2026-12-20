@@ -2842,6 +2842,12 @@ void idGameLocal::RunFrame( idUserCmdMgr& cmdMgr, gameReturn_t& ret )
 			idEvent::ServiceFastEvents();
 			SelectTimeGroup( false );
 
+#ifdef RBDOOM_DOOR_SYNC
+			if( !common->IsMultiplayer() && !inCinematic && ( framenum & 15 ) == 0 )
+			{
+				idDoor::RepairSplitDoors();
+			}
+#endif
 			timer_events.Stop();
 
 			// free the player pvs

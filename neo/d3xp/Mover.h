@@ -420,6 +420,9 @@ public:
 	void					Close();
 	void					Open();
 	void					SetCompanion( idDoor* door );
+#ifdef RBDOOM_DOOR_SYNC
+	static void				RepairSplitDoors();
+#endif
 #ifdef RBDOOM_KEEP_BODIES
 	bool					ClearDeadBlocker( idEntity* blocker );
 #endif
