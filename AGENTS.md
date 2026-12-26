@@ -11,6 +11,7 @@ Read this shared guide first. If `AGENTS.local.md` exists beside it, read that f
 - Start engine, Setup and gameplay work with the [project guide](docs/README.md). Follow relevant links and verify the current checkout and installed build before relying on earlier results.
 - Update the [feature register](docs/features.md) when player-visible behavior or availability changes. Distinguish inherited behavior, restored retail features and fork additions.
 - Record reusable discoveries in [engine findings](docs/engine-findings.md) and lasting tradeoffs in [decisions](docs/decisions.md). Keep detailed reproduction steps in the owning module.
+- Before implementing each Director version, add the previous playtest problems, new goals and acceptance checks to the [Director development journal](docs/director-journal.md). Append results and remaining questions after verification. Keep the [Director specification](docs/director-spec.md) current.
 - Update the relevant plan when scope or evidence changes. Leave the last verified result, unresolved question and next check. Keep private paths and session details in local notes.
 
 ## Git workflow

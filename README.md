@@ -12,6 +12,7 @@ Our main focus is **optimizing DOOM 3 BFG Edition for macOS, especially Apple Si
 - **Faster loading.** Spend less time preparing HD textures and get back into the action faster when reloading a save on the same map.
 - **More immersive exploration.** Walk slowly, crouch quietly and hear where sounds come from through headphones. Bring up the HUD when you need it.
 - **More natural weapon handling.** Hold to aim, relax your weapon while walking and watch it pull back near walls. Focus shifts to the weapon as you reload.
+- **Optional [Director campaign](modules/director/README.md).** Choose Classic or Director when starting a new game. Director adapts encounters to your pace, health and ammunition. Each mode keeps separate quicksaves and autosaves.
 - **Campaign balance.** Recruit keeps the original supplies. Higher difficulties make ammunition and armor scarcer. The pistol feels quicker at every difficulty.
 - **Persistent bodies.** Turn on Keep Bodies to leave more of the aftermath of a fight in the room. Closing doors clear bodies that block them.
 - **Optional Steam integration.** Unlock achievements as you play with **RBDOOM Fork**. Both engines support playtime tracking, in-game status and the Steam Overlay.

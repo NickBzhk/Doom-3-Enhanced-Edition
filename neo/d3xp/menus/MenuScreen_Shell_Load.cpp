@@ -28,6 +28,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "precompiled.h"
 #pragma hdrstop
 #include "../Game_local.h"
+#include "../../../modules/director/menu.h"
 
 
 const static int NUM_LOAD_OPTIONS = 10;
@@ -183,14 +184,17 @@ void idMenuScreen_Shell_Load::UpdateSaveEnumerations()
 				}
 				else
 				{
-					if( details.slotName.Icmp( "autosave" ) == 0 )
+					if( director::IsAutosave( details.slotName ) )
 					{
 						slotSaveName.Append( S_COLOR_YELLOW );
 					}
-					else if( details.slotName.Icmp( "quick" ) == 0 )
+					else if( director::IsQuickSave( details.slotName ) )
 					{
 						slotSaveName.Append( S_COLOR_ORANGE );
 					}
+#ifdef RBDOOM_DIRECTOR
+					if( details.descriptors.GetInt( "directorMode" ) == 2 ) slotSaveName.Append( "[Director] " );
+#endif
 					slotSaveName.Append( details.GetMapName() );
 				}
 			}
@@ -396,7 +400,7 @@ void idMenuScreen_Shell_Load::LoadGame( int index )
 				if( accept && name != NULL )
 				{
 
-					cmdSystem->AppendCommandText( va( "loadgame %s\n", name ) );
+					cmdSystem->AppendCommandText( va( "loadgame %s exact\n", name ) );
 				}
 				return idSWFScriptVar();
 			}
@@ -419,7 +423,7 @@ void idMenuScreen_Shell_Load::LoadGame( int index )
 		{
 			const idStr& name = sortedSaves[ index ].slotName;
 
-			cmdSystem->AppendCommandText( va( "loadgame %s\n", name.c_str() ) );
+			cmdSystem->AppendCommandText( va( "loadgame %s exact\n", name.c_str() ) );
 		}
 	}
 }

@@ -32,6 +32,10 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "Common_local.h"
+#ifdef RBDOOM_DIRECTOR
+#include "../../modules/director/hooks.h"
+#include "../../modules/director/menu.h"
+#endif
 #ifdef RBDOOM_BATCH_TEXTURE_PROGRESS
 #include "../../modules/texture-progress/progress.h"
 #endif
@@ -116,7 +120,7 @@ void idCommonLocal::ClearWipe()
 idCommonLocal::StartNewGame
 ===============
 */
-void idCommonLocal::StartNewGame( const char* mapName, bool devmap, int gameMode )
+void idCommonLocal::StartNewGame( const char* mapName, bool devmap, int gameMode, int campaignMode )
 {
 	if( session->GetSignInManager().GetMasterLocalUser() == NULL )
 	{
@@ -129,6 +133,16 @@ void idCommonLocal::StartNewGame( const char* mapName, bool devmap, int gameMode
 	idStr mapNameClean = mapName;
 	mapNameClean.StripFileExtension();
 	mapNameClean.BackSlashesToSlashes();
+
+#ifdef RBDOOM_DIRECTOR
+	mapSpawnData.persistentPlayerInfo.Delete( director::MenuModeKey );
+	if( ( campaignMode == 0 || campaignMode == 2 ) && gameMode == GAME_MODE_SINGLEPLAYER &&
+		!devmap && !mapNameClean.Icmp( "game/mars_city1" ) )
+	{
+		mapSpawnData.persistentPlayerInfo.Clear();
+		mapSpawnData.persistentPlayerInfo.SetInt( director::MenuModeKey, campaignMode );
+	}
+#endif
 
 	idMatchParameters matchParameters;
 	matchParameters.mapName = mapNameClean;
@@ -1006,6 +1020,20 @@ void idCommonLocal::ScrubSaveGameFileName( idStr& saveFileName ) const
 idCommonLocal::SaveGame
 ===============
 */
+#ifdef RBDOOM_DIRECTOR
+const char* idCommonLocal::CampaignSaveSlot( const char* name )
+{
+	if( mapSpawned && !IsMultiplayer() && !idStr::Icmp( name, "quick" ) )
+	{
+		idSaveGameDetails details;
+		game->GetSaveGameDetails( details );
+		if( details.descriptors.GetBool( "directorMenu" ) )
+			return director::MenuQuickSave;
+	}
+	return name;
+}
+#endif
+
 bool idCommonLocal::SaveGame( const char* saveName )
 {
 	if( pipelineFile != NULL )
@@ -1093,6 +1121,13 @@ bool idCommonLocal::SaveGame( const char* saveName )
 	gameDetails.descriptors.SetInt( SAVEGAME_DETAIL_FIELD_CHECKSUM, ( int )gameDetails.descriptors.Checksum() );
 
 	gameDetails.slotName = saveName;
+#ifdef RBDOOM_DIRECTOR
+	if( gameDetails.descriptors.GetBool( "directorMenu" ) )
+	{
+		if( !gameDetails.slotName.Icmp( "autosave" ) ) gameDetails.slotName = director::MenuAutosave;
+		if( !gameDetails.slotName.Icmp( "quick" ) ) gameDetails.slotName = director::MenuQuickSave;
+	}
+#endif
 	ScrubSaveGameFileName( gameDetails.slotName );
 
 	saveFileEntryList_t files;
@@ -1343,6 +1378,9 @@ void idCommonLocal::OnLoadFilesCompleted( idSaveLoadParms& parms )
 		else
 		{
 			common->DPrintf( "loading savegame\n" );
+#ifdef RBDOOM_DIRECTOR
+			director::LoadingSlot( parms.description.slotName );
+#endif
 
 			mapSpawnData.savegameFile->ReadBool( consoleUsed );
 			consoleUsed = consoleUsed || com_allowConsole.GetBool();
@@ -1421,7 +1459,13 @@ LoadGame_f
 CONSOLE_COMMAND_SHIP( loadGame, "loads a game", idCmdSystem::ArgCompletion_SaveGame )
 {
 	console->Close();
-	commonLocal.LoadGame( ( args.Argc() > 1 ) ? args.Argv( 1 ) : "quick" );
+	const char* name = args.Argc() > 1 ? args.Argv( 1 ) : "quick";
+#ifdef RBDOOM_DIRECTOR
+	// Menu selections are exact slot names. The F9 binding follows the active run.
+	if( idStr::Icmp( args.Argv( 2 ), "exact" ) )
+		name = commonLocal.CampaignSaveSlot( name );
+#endif
+	commonLocal.LoadGame( name );
 }
 
 /*
@@ -1447,7 +1491,13 @@ Restart the server on a different map
 */
 CONSOLE_COMMAND_SHIP( map, "loads a map", idCmdSystem::ArgCompletion_MapName )
 {
+#ifdef RBDOOM_DIRECTOR
+	const char* mode = args.Argv( 3 );
+	const int campaignMode = !idStr::Icmp( mode, "director" ) ? 2 : !idStr::Icmp( mode, "classic" ) ? 0 : -1;
+	commonLocal.StartNewGame( args.Argv( 1 ), false, GAME_MODE_SINGLEPLAYER, campaignMode );
+#else
 	commonLocal.StartNewGame( args.Argv( 1 ), false, GAME_MODE_SINGLEPLAYER );
+#endif
 }
 
 /*

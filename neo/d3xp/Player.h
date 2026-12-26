@@ -535,6 +535,9 @@ public:
 	bool					Give( const char* statname, const char* value, unsigned int giveFlags );
 	bool					GiveItem( idItem* item, unsigned int giveFlags );
 	void					GiveItem( const char* name );
+#ifdef RBDOOM_DIRECTOR
+	int						DirectorAirMsec() const { return airMsec; }
+#endif
 	void					GiveHealthPool( float amt );
 
 	void							SetPrimaryObjective( idTarget_SetPrimaryObjective* target )

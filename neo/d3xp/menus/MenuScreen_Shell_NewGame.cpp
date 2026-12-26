@@ -29,6 +29,10 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 #include "../Game_local.h"
 
+#ifdef RBDOOM_DIRECTOR
+#include "../../../modules/director/menu.h"
+#endif
+
 const static int NUM_NEW_GAME_OPTIONS = 8;
 /*
 ========================
@@ -49,9 +53,14 @@ void idMenuScreen_Shell_NewGame::Initialize( idMenuHandler* data )
 	options = new( TAG_SWF ) idMenuWidget_DynamicList();
 	idList< idList< idStr, TAG_IDLIB_LIST_MENU >, TAG_IDLIB_LIST_MENU > menuOptions;
 	idList< idStr > option;
-	option.Append( "#str_swf_doom3" );	// doom 3
-	menuOptions.Append( option );
-	option.Clear();
+#ifdef RBDOOM_DIRECTOR
+	if( !director::CampaignMenuAvailable() )
+#endif
+	{
+		option.Append( "#str_swf_doom3" );	// doom 3
+		menuOptions.Append( option );
+		option.Clear();
+	}
 	option.Append( "#str_swf_resurrection" );	// resurrection of evil
 	menuOptions.Append( option );
 	option.Clear();
@@ -129,7 +138,11 @@ void idMenuScreen_Shell_NewGame::Update()
 		idSWFTextInstance* heading = GetSprite()->GetScriptObject()->GetNestedText( "info", "txtHeading" );
 		if( heading != NULL )
 		{
+#ifdef RBDOOM_DIRECTOR
+			heading->SetText( director::CampaignMenuAvailable() ? "EXPANSIONS" : "#str_02207" );
+#else
 			heading->SetText( "#str_02207" );	// NEW GAME
+#endif
 			heading->SetStrokeInfo( true, 0.75f, 1.75f );
 		}
 
@@ -219,6 +232,13 @@ bool idMenuScreen_Shell_NewGame::HandleAction( idWidgetAction& action, const idW
 			idMenuHandler_Shell* shell = dynamic_cast< idMenuHandler_Shell* >( menuData );
 			if( shell != NULL )
 			{
+#ifdef RBDOOM_DIRECTOR
+				shell->SetCampaignMode( -1 );
+				if( director::CampaignMenuAvailable() )
+				{
+					++selectionIndex;
+				}
+#endif
 				shell->SetNewGameType( selectionIndex );
 				menuData->SetNextScreen( SHELL_AREA_DIFFICULTY, MENU_TRANSITION_SIMPLE );
 			}

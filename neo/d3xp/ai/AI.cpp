@@ -30,6 +30,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "../Game_local.h"
+#ifdef RBDOOM_DIRECTOR
+#include "../../../modules/director/hooks.h"
+#endif
 
 static const char* moveCommandString[ NUM_MOVE_COMMANDS ] =
 {
@@ -1203,6 +1206,9 @@ idAI::Think
 idCVar ai_think( "ai_think", "1", CVAR_BOOL, "for testing.." );
 void idAI::Think()
 {
+#ifdef RBDOOM_DIRECTOR
+	if( spawnArgs.GetBool( "dir_ambush_armed" ) ) return;
+#endif
 	// if we are completely closed off from the player, don't do anything at all
 	if( CheckDormant() )
 	{
@@ -3919,6 +3925,9 @@ void idAI::Killed( idEntity* inflictor, idEntity* attacker, int damage, const id
 		return;
 	}
 
+#ifdef RBDOOM_DIRECTOR
+	director::Killed( this, attacker );
+#endif
 #ifdef RBDOOM_KEEP_BODIES
 	// state_Dead reads burnaway after the death animation. Keep its normal cleanup path.
 	if( g_keepBodies.GetBool() && !common->IsMultiplayer() && !gameLocal.inCinematic &&
@@ -4125,6 +4134,9 @@ void idAI::Activate( idEntity* activator )
 {
 	idPlayer* player;
 
+#ifdef RBDOOM_DIRECTOR
+	if( spawnArgs.GetBool( "dir_ambush_armed" ) ) return;
+#endif
 	if( AI_DEAD )
 	{
 		// ignore it when they're dead

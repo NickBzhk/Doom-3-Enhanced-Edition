@@ -29,6 +29,10 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 #include "../Game_local.h"
 
+#ifdef RBDOOM_DIRECTOR
+#include "../../../modules/director/menu.h"
+#endif
+
 const static int NUM_SINGLEPLAYER_OPTIONS = 8;
 /*
 ========================
@@ -211,6 +215,16 @@ void idMenuScreen_Shell_Singleplayer::ShowScreen( const mainMenuTransition_t tra
 		}
 	}
 
+#ifdef RBDOOM_DIRECTOR
+	if( director::CampaignMenuAvailable() && options != NULL )
+	{
+		idList< idStr > expansions;
+		expansions.Append( "Expansions" );
+		menuOptions.Append( expansions );
+		static_cast< idMenuWidget_Button& >( options->GetChildByIndex( menuOptions.Num() - 1 ) ).SetDescription(
+			"Start Resurrection of Evil or Lost Mission." );
+	}
+#endif
 	if( options != NULL )
 	{
 		options->SetListData( menuOptions );
@@ -262,7 +276,7 @@ void idMenuScreen_Shell_Singleplayer::ContinueGame()
 		else
 		{
 			const idStr& name = sortedSaves[ 0 ].slotName;
-			cmdSystem->AppendCommandText( va( "loadgame %s\n", name.c_str() ) );
+			cmdSystem->AppendCommandText( va( "loadgame %s exact\n", name.c_str() ) );
 		}
 	}
 }
@@ -311,6 +325,26 @@ bool idMenuScreen_Shell_Singleplayer::HandleAction( idWidgetAction& action, cons
 			canContinue = false;
 			const saveGameDetailsList_t& saveGameInfo = session->GetSaveGameManager().GetEnumeratedSavegames();
 			canContinue = ( saveGameInfo.Num() > 0 );
+#ifdef RBDOOM_DIRECTOR
+			auto* shell = static_cast< idMenuHandler_Shell* >( menuData );
+			shell->SetCampaignMode( -1 );
+			if( director::CampaignMenuAvailable() )
+			{
+				const int newGame = canContinue ? 1 : 0;
+				if( selectionIndex == newGame )
+				{
+					shell->SetNewGameType( 0 );
+					shell->SetCampaignMode( 0 );
+					menuData->SetNextScreen( SHELL_AREA_DIFFICULTY, MENU_TRANSITION_SIMPLE );
+					return true;
+				}
+				if( selectionIndex == newGame + 2 )
+				{
+					menuData->SetNextScreen( SHELL_AREA_NEW_GAME, MENU_TRANSITION_SIMPLE );
+					return true;
+				}
+			}
+#endif
 			if( canContinue )
 			{
 				if( selectionIndex == 0 )

@@ -420,6 +420,10 @@ public:
 	void					Close();
 	void					Open();
 	void					SetCompanion( idDoor* door );
+#ifdef RBDOOM_DIRECTOR
+	qhandle_t				DirectorDoorPortal( bool closedOnly ) const;
+	bool					DirectorDoorSweepClear( const idBounds& bounds ) const;
+#endif
 #ifdef RBDOOM_DOOR_SYNC
 	static void				RepairSplitDoors();
 #endif

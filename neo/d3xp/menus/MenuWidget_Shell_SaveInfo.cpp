@@ -28,6 +28,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "precompiled.h"
 #pragma hdrstop
 #include "../Game_local.h"
+#include "../../../modules/director/menu.h"
 
 /*
 ========================
@@ -56,7 +57,7 @@ void idMenuWidget_Shell_SaveInfo::Update()
 	for( int slot = 0; slot < sortedSaves.Num(); ++slot )
 	{
 		const idSaveGameDetails& details = sortedSaves[slot];
-		if( forSaveScreen && details.slotName.Icmp( "autosave" ) == 0 )
+		if( forSaveScreen && director::IsAutosave( details.slotName ) )
 		{
 			sortedSaves.RemoveIndex( slot );
 			slot--;
@@ -165,17 +166,7 @@ void idMenuWidget_Shell_SaveInfo::ObserveEvent( const idMenuWidget& widget, cons
 			loadIndex = list->GetViewIndex();
 
 			const saveGameDetailsList_t& detailList = session->GetSaveGameManager().GetEnumeratedSavegames();
-			bool hasAutoSave = false;
-			for( int i = 0; i < detailList.Num(); ++i )
-			{
-				if( detailList[i].slotName.Icmp( "autosave" ) == 0 )
-				{
-					hasAutoSave = true;
-				}
-			}
-
-
-			if( forSaveScreen && ( ( detailList.Num() < MAX_SAVEGAMES - 1 ) || ( ( detailList.Num() == MAX_SAVEGAMES - 1 ) && hasAutoSave ) ) )
+			if( forSaveScreen && director::HasRoomForManualSave( detailList ) )
 			{
 				loadIndex -= 1;
 			}

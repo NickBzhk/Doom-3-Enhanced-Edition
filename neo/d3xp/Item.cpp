@@ -30,6 +30,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "Game_local.h"
+#ifdef RBDOOM_DIRECTOR
+#include "../../modules/director/hooks.h"
+#endif
 
 
 /*
@@ -456,6 +459,9 @@ bool idItem::Pickup( idPlayer* player )
 		return false;
 	}
 
+#ifdef RBDOOM_DIRECTOR
+	director::AmmoPickedUp( player, this );
+#endif
 	// trigger our targets
 	ActivateTargets( player );
 

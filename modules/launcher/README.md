@@ -13,6 +13,10 @@ Quit any previous launcher. Double-click **Install RBDOOM.command** in the extra
 
 Open the app in Applications (default **DOOM 3 BFG**) to play directly. The installed macOS launcher runs in the background. The bundled fork appears in the Dock with the selected name and game icon. Setup copies the selected Mac Source Ports icon locally for both Applications and the Dock, falling back to the bundled icon if unavailable. External engines retain their own Dock identity. Run **RBDOOM Setup.app** again to change settings. Missing files or a missing engine reopen setup.
 
+### Director campaign
+
+With the bundled **RBDOOM Fork**, open **DOOM 3 → Campaign → New Game** and choose **Classic** or **Director**, then choose the difficulty. The Director mode has separate auto and quick save slots. The HD texture option is independent of the campaign mode. See the [Director module](../director/README.md).
+
 ### Optional HD textures
 
 In **Options**, enable **Use HD textures**. H3llBaron's [D3HDP for DOOM 3 (2004)](https://www.nexusmods.com/doom3/mods/1672) targets a different game.

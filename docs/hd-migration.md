@@ -56,9 +56,9 @@ The fork includes [movement and weapon handling](../modules/immersive-movement/R
 
 [Campaign balance](../modules/campaign-balance/README.md) uses skill-based supplies and a single pistol timing profile. Checked pickups on all four skills, a save reload above the cap and pistol timing in the test room. Verify inventory across a campaign transition and an older campaign save. Keep authored challenges and one-off save edits separate.
 
-## 5. New Game+ redesign
+## 5. Independent Director pilot
 
-Follow the [director plan](new-game-plus-director.md). Start in observation mode. Evaluate the prototype's navigation checks, off-screen placement, audio warnings, variation, patrols and recovery periods as reusable ideas. Replace timer-driven pursuit with pressure-based decisions. Defer bespoke encounters, terminals, environmental incidents and companion behavior until a general rule is justified. Preserve authored campaign events. Do not port map overrides, hardcoded placements, automatic save imports or a second-engine handoff. Use an isolated profile and test deterministic save restoration before exposing the mode.
+The [Director specification](director-spec.md) supersedes the early New Game+ proposal. The fork uses its own implementation with retail resources. Keep legacy scripts, profiles and bespoke map overrides separate. Collect player feedback before extending the pilot.
 
 ## Independent fixes and deferred experiments
 

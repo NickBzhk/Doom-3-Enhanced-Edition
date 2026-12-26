@@ -28,6 +28,9 @@ If you have questions concerning this license or the applicable additional terms
 #include "precompiled.h"
 #pragma hdrstop
 #include "../Game_local.h"
+#ifdef RBDOOM_DIRECTOR
+#include "../../../modules/director/menu.h"
+#endif
 
 const static int NUM_SETTING_OPTIONS = 8;
 extern idCVar g_nightmare;
@@ -51,21 +54,6 @@ void idMenuScreen_Shell_Difficulty::Initialize( idMenuHandler* data )
 	SetSpritePath( "menuDifficulty" );
 
 	options = new( TAG_SWF ) idMenuWidget_DynamicList();
-	idList< idList< idStr, TAG_IDLIB_LIST_MENU >, TAG_IDLIB_LIST_MENU > menuOptions;
-	idList< idStr > option;
-	option.Append( "#str_04089" );	// Easy
-	menuOptions.Append( option );
-	option.Clear();
-	option.Append( "#str_04091" );	// Medium
-	menuOptions.Append( option );
-	option.Clear();
-	option.Append( "#str_04093" );	// Hard
-	menuOptions.Append( option );
-	option.Clear();
-	option.Append( "#str_02357" );	// Nightmare
-	menuOptions.Append( option );
-
-	options->SetListData( menuOptions );
 	options->SetNumVisibleOptions( NUM_SETTING_OPTIONS );
 	options->SetSpritePath( GetSpritePath(), "info", "options" );
 	options->SetWrappingAllowed( true );
@@ -75,18 +63,12 @@ void idMenuScreen_Shell_Difficulty::Initialize( idMenuHandler* data )
 	helpWidget->SetSpritePath( GetSpritePath(), "info",  "helpTooltip" );
 	AddChild( helpWidget );
 
-	const char* tips[] = { "#str_02358", "#str_02360", "#str_02362", "#str_02364" };
 
 	while( options->GetChildren().Num() < NUM_SETTING_OPTIONS )
 	{
 		idMenuWidget_Button* const buttonWidget = new( TAG_SWF ) idMenuWidget_Button();
 		buttonWidget->AddEventAction( WIDGET_EVENT_PRESS ).Set( WIDGET_ACTION_PRESS_FOCUSED, options->GetChildren().Num() );
 		buttonWidget->Initialize( data );
-
-		if( options->GetChildren().Num() < menuOptions.Num() )
-		{
-			buttonWidget->SetDescription( tips[options->GetChildren().Num()] );
-		}
 
 		buttonWidget->RegisterEventObserver( helpWidget );
 		options->AddChild( buttonWidget );
@@ -110,6 +92,105 @@ void idMenuScreen_Shell_Difficulty::Initialize( idMenuHandler* data )
 	options->AddEventAction( WIDGET_EVENT_SCROLL_DOWN_LSTICK_RELEASE ).Set( new( TAG_SWF ) idWidgetActionHandler( options, WIDGET_ACTION_EVENT_STOP_REPEATER, WIDGET_EVENT_SCROLL_DOWN_LSTICK_RELEASE ) );
 	options->AddEventAction( WIDGET_EVENT_SCROLL_UP_LSTICK_RELEASE ).Set( new( TAG_SWF ) idWidgetActionHandler( options, WIDGET_ACTION_EVENT_STOP_REPEATER, WIDGET_EVENT_SCROLL_UP_LSTICK_RELEASE ) );
 }
+
+void idMenuScreen_Shell_Difficulty::SetOptions( bool campaignModes )
+{
+	const char* const difficulties[] = { "#str_04089", "#str_04091", "#str_04093", "#str_02357" };
+	const char* const difficultyTips[] = { "#str_02358", "#str_02360", "#str_02362", "#str_02364" };
+	const char* const modes[] = { "CLASSIC", "DIRECTOR" };
+	const char* const* labels = campaignModes ? modes : difficulties;
+	const char* const* tips = difficultyTips;
+	const int count = campaignModes ? ARRAY_COUNT( modes ) : ARRAY_COUNT( difficulties );
+	idList< idList< idStr, TAG_IDLIB_LIST_MENU >, TAG_IDLIB_LIST_MENU > entries;
+	for( int i = 0; i < count; ++i )
+	{
+		entries.Alloc().Append( labels[i] );
+		static_cast< idMenuWidget_Button& >( options->GetChildByIndex( i ) ).SetDescription( campaignModes ? "" : tips[i] );
+	}
+	options->SetListData( entries );
+	options->SetViewOffset( 0 );
+#ifdef RBDOOM_DIRECTOR
+	btnBack->SetLabel( campaignModes ? "#str_00395" : "#str_02207" );
+#endif
+}
+
+#ifdef RBDOOM_DIRECTOR
+void idMenuScreen_Shell_Difficulty::ShowCampaignOptions()
+{
+	selectingCampaignMode = true;
+	SetOptions( true );
+	const auto* shell = static_cast< const idMenuHandler_Shell* >( menuData );
+	const int index = shell->GetCampaignMode() == 2 ? 1 : 0;
+	options->SetViewIndex( index );
+	options->SetFocusIndex( index, true );
+}
+
+void idMenuScreen_Shell_Difficulty::UpdateModeDescriptions()
+{
+	auto* list = options->GetSprite();
+	if( list == NULL ) return;
+	auto* item0 = list->GetScriptObject()->GetSprite( "item0" );
+	auto* item1 = list->GetScriptObject()->GetSprite( "item1" );
+	if( item0 == NULL || item1 == NULL ) return;
+
+	constexpr int descriptionDepth = 16000;
+	const bool laidOut = list->FindDisplayEntry( descriptionDepth ) != NULL;
+	if( !selectingCampaignMode )
+	{
+		if( laidOut )
+		{
+			list->RemoveDisplayEntry( descriptionDepth );
+			list->RemoveDisplayEntry( descriptionDepth + 1 );
+			item1->SetYPos( secondOptionY );
+		}
+		return;
+	}
+
+	if( modeDescriptionCharacter == -1 )
+	{
+		const auto* label = item0->GetScriptObject()->GetNestedText( "label0", "txtVal" );
+		if( label == NULL ) return;
+
+		// Add text to this SWF instance using the native button font. No asset
+		// override is needed and the original difficulty views share no copy.
+		const idSWFEditText style = *label->GetEditText();
+		auto* gui = GetSWFObject();
+		const int id = gui->GetNumDictionaryEntry();
+		auto* def = gui->AddDictionaryEntry( id, SWF_DICT_EDITTEXT )->edittext;
+		*def = style;
+		def->bounds = swfRect_t( 0.0f, 0.0f, 420.0f, 152.0f );
+		def->fontHeight = static_cast< uint16 >( style.fontHeight * 0.62f );
+		def->align = SWF_ET_ALIGN_LEFT;
+		def->flags = SWF_ET_WORDWRAP | SWF_ET_MULTILINE | SWF_ET_READONLY;
+		def->variable.Clear();
+		def->initialText.Clear();
+		modeDescriptionCharacter = id;
+	}
+
+	if( !laidOut )
+	{
+		secondOptionY = item1->GetYPos();
+		const char* descriptions[] = {
+			"Experience the original campaign with its handcrafted enemy encounters.",
+			"A more challenging and unpredictable campaign. An adaptive Director creates additional encounters, ambushes and reinforcements based on your performance.\n\nRecommended for experienced players."
+		};
+		for( int i = 0; i < ARRAY_COUNT( descriptions ); ++i )
+		{
+			auto* entry = list->AddDisplayEntry( descriptionDepth + i, modeDescriptionCharacter );
+			entry->textInstance->SetText( descriptions[i] );
+			entry->textInstance->SetStrokeInfo( true );
+		}
+	}
+	item1->SetYPos( item0->GetYPos() + 110.0f );
+	for( int i = 0; i < 2; ++i )
+	{
+		auto* row = i == 0 ? item0 : item1;
+		auto* description = list->FindDisplayEntry( descriptionDepth + i );
+		description->matrix.tx = row->GetXPos() + 18.0f;
+		description->matrix.ty = row->GetYPos() + 38.0f;
+	}
+}
+#endif
 
 /*
 ========================
@@ -148,7 +229,11 @@ void idMenuScreen_Shell_Difficulty::Update()
 		idSWFTextInstance* heading = GetSprite()->GetScriptObject()->GetNestedText( "info", "txtHeading" );
 		if( heading != NULL )
 		{
+#ifdef RBDOOM_DIRECTOR
+			heading->SetText( selectingCampaignMode ? "SELECT CAMPAIGN MODE" : "#str_04088" );
+#else
 			heading->SetText( "#str_04088" );
+#endif
 			heading->SetStrokeInfo( true, 0.75f, 1.75f );
 		}
 
@@ -165,6 +250,12 @@ void idMenuScreen_Shell_Difficulty::Update()
 	}
 
 	idMenuScreen::Update();
+#ifdef RBDOOM_DIRECTOR
+	UpdateModeDescriptions();
+	if( selectingCampaignMode ) return;
+#endif
+	if( !nightmareUnlocked && options )
+		options->GetChildByIndex( 3 ).SetState( WIDGET_STATE_DISABLED );
 }
 
 /*
@@ -174,8 +265,26 @@ idMenuScreen_Shell_Difficulty::ShowScreen
 */
 void idMenuScreen_Shell_Difficulty::ShowScreen( const mainMenuTransition_t transitionType )
 {
+#ifdef RBDOOM_DIRECTOR
+	auto* shell = dynamic_cast< idMenuHandler_Shell* >( menuData );
+	if( shell && shell->GetCampaignMode() >= 0 )
+	{
+		ShowCampaignOptions();
+	}
+	else
+	{
+		selectingCampaignMode = false;
+		SelectInitialDifficulty();
+	}
+#else
+	SelectInitialDifficulty();
+#endif
 	idMenuScreen::ShowScreen( transitionType );
+}
 
+void idMenuScreen_Shell_Difficulty::SelectInitialDifficulty()
+{
+	SetOptions( false );
 	nightmareUnlocked = false;
 
 	idMenuHandler_Shell* shell = dynamic_cast< idMenuHandler_Shell* >( menuData );
@@ -201,12 +310,10 @@ void idMenuScreen_Shell_Difficulty::ShowScreen( const mainMenuTransition_t trans
 	int skill = Max( 0, g_skill.GetInteger() );
 	if( !nightmareUnlocked )
 	{
-		options->GetChildByIndex( 3 ).SetState( WIDGET_STATE_DISABLED );
 		skill = Min( skill, 2 );
 	}
 	else
 	{
-		options->GetChildByIndex( 3 ).SetState( WIDGET_STATE_NORMAL );
 		skill = Min( skill, 3 );
 	}
 	options->SetFocusIndex( skill );
@@ -222,6 +329,49 @@ void idMenuScreen_Shell_Difficulty::HideScreen( const mainMenuTransition_t trans
 {
 	idMenuScreen::HideScreen( transitionType );
 }
+
+static void StartCampaignIntro( idMenuHandler_Shell& shell, int skill )
+{
+	g_skill.SetInteger( skill );
+	switch( shell.GetNewGameType() )
+	{
+		case 0: shell.ShowDoomIntro(); break;
+		case 1: shell.ShowROEIntro(); break;
+		case 2: shell.ShowLEIntro(); break;
+	}
+}
+
+#ifdef RBDOOM_DIRECTOR
+class ConfirmCampaignStart : public idSWFScriptFunction_RefCounted
+{
+public:
+	ConfirmCampaignStart( idMenuHandler_Shell& shell, int skill ) : shell( shell ), skill( skill ) {}
+	idSWFScriptVar Call( idSWFScriptObject*, const idSWFParmList& ) override
+	{
+		common->Dialog().ClearDialog( GDM_DELETE_AUTOSAVE );
+		if( skill >= 0 ) StartCampaignIntro( shell, skill );
+		return idSWFScriptVar();
+	}
+private:
+	idMenuHandler_Shell& shell;
+	const int skill;
+};
+
+static bool ConfirmCampaignAutosave( idMenuHandler_Shell& shell, int skill )
+{
+	if( !director::CampaignMenuAvailable() ) return false;
+	const char* name = shell.GetCampaignMode() == 2 ? director::MenuAutosave : "autosave";
+	const auto& saves = session->GetSaveGameManager().GetEnumeratedSavegames();
+	for( int i = 0; i < saves.Num(); ++i )
+	{
+		if( saves[i].slotName.Icmp( name ) ) continue;
+		common->Dialog().AddDialog( GDM_DELETE_AUTOSAVE, DIALOG_ACCEPT_CANCEL,
+			new( TAG_SWF ) ConfirmCampaignStart( shell, skill ), new( TAG_SWF ) ConfirmCampaignStart( shell, -1 ), true );
+		return true;
+	}
+	return false;
+}
+#endif
 
 /*
 ========================
@@ -279,6 +429,23 @@ bool idMenuScreen_Shell_Difficulty::HandleAction( idWidgetAction& action, const 
 		}
 		case WIDGET_ACTION_GO_BACK:
 		{
+#ifdef RBDOOM_DIRECTOR
+			auto* shell = static_cast< idMenuHandler_Shell* >( menuData );
+			if( shell->GetCampaignMode() >= 0 )
+			{
+				if( selectingCampaignMode )
+				{
+					shell->SetCampaignMode( -1 );
+					menuData->SetNextScreen( SHELL_AREA_CAMPAIGN, MENU_TRANSITION_SIMPLE );
+				}
+				else
+				{
+					ShowCampaignOptions();
+					Update();
+				}
+				return true;
+			}
+#endif
 			menuData->SetNextScreen( SHELL_AREA_NEW_GAME, MENU_TRANSITION_SIMPLE );
 			return true;
 		}
@@ -295,7 +462,20 @@ bool idMenuScreen_Shell_Difficulty::HandleAction( idWidgetAction& action, const 
 				selectionIndex = parms[0].ToInteger();
 			}
 
-			if( selectionIndex == 3 && !nightmareUnlocked )
+#ifdef RBDOOM_DIRECTOR
+			if( selectingCampaignMode )
+			{
+				if( selectionIndex == 0 || selectionIndex == 1 )
+				{
+					static_cast< idMenuHandler_Shell* >( menuData )->SetCampaignMode( selectionIndex == 1 ? 2 : 0 );
+					selectingCampaignMode = false;
+					SelectInitialDifficulty();
+					Update();
+				}
+				return true;
+			}
+#endif
+			if( selectionIndex < 0 || selectionIndex > 3 || ( selectionIndex == 3 && !nightmareUnlocked ) )
 			{
 				return true;
 			}
@@ -306,30 +486,13 @@ bool idMenuScreen_Shell_Difficulty::HandleAction( idWidgetAction& action, const 
 				options->SetViewIndex( options->GetViewOffset() + selectionIndex );
 			}
 
-			idMenuHandler_Shell* shell = dynamic_cast< idMenuHandler_Shell* >( menuData );
-			int type = 0;
+			auto* shell = dynamic_cast< idMenuHandler_Shell* >( menuData );
 			if( shell != NULL )
 			{
-				type = shell->GetNewGameType();
-			}
-
-			g_skill.SetInteger( selectionIndex );
-
-			idMenuHandler_Shell* shellMgr = dynamic_cast< idMenuHandler_Shell* >( menuData );
-			if( shellMgr )
-			{
-				if( type == 0 )
-				{
-					shellMgr->ShowDoomIntro();
-				}
-				else if( type == 1 )
-				{
-					shellMgr->ShowROEIntro();
-				}
-				else if( type == 2 )
-				{
-					shellMgr->ShowLEIntro();
-				}
+#ifdef RBDOOM_DIRECTOR
+				if( ConfirmCampaignAutosave( *shell, selectionIndex ) ) return true;
+#endif
+				StartCampaignIntro( *shell, selectionIndex );
 			}
 
 			return true;

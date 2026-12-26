@@ -65,6 +65,11 @@ idAnimManager				animationLib;
 idGameLocal					gameLocal;
 idGame* 					game = &gameLocal;	// statically pointed at an idGameLocal
 
+#ifdef RBDOOM_DIRECTOR
+#include "../../modules/director/menu.h"
+#include "../../modules/director/director.inl"
+#endif
+
 const char* idGameLocal::sufaceTypeNames[ MAX_SURFACE_TYPES ] =
 {
 	"none",	"metal", "stone", "flesh", "wood", "cardboard", "liquid", "glass", "plastic",
@@ -713,6 +718,16 @@ void idGameLocal::GetSaveGameDetails( idSaveGameDetails& gameDetails )
 	gameDetails.descriptors.SetInt( SAVEGAME_DETAIL_FIELD_SAVE_VERSION, BUILD_NUMBER );
 	gameDetails.descriptors.SetInt( SAVEGAME_DETAIL_FIELD_DIFFICULTY, g_skill.GetInteger() );
 	gameDetails.descriptors.SetInt( SAVEGAME_DETAIL_FIELD_PLAYTIME, playTime );
+#ifdef RBDOOM_DIRECTOR
+	if( director::Running() )
+	{
+		gameDetails.descriptors.Set( "directorMap", GetMapName() + 5 );
+		gameDetails.descriptors.SetInt( "directorMode", world->spawnArgs.GetInt( "dir_mode" ) );
+		gameDetails.descriptors.SetInt( "directorVersion", world->spawnArgs.GetInt( "dir_version", 1 ) );
+		if( world->spawnArgs.GetInt( director::MenuModeKey, -1 ) == 2 )
+			gameDetails.descriptors.SetBool( "directorMenu", true );
+	}
+#endif
 
 	// PS3 only strings that use the dict just set
 
@@ -734,6 +749,9 @@ const idDict& idGameLocal::GetPersistentPlayerInfo( int clientNum )
 	if( ent && ent->IsType( idPlayer::Type ) )
 	{
 		static_cast<idPlayer*>( ent )->SavePersistantInfo();
+#ifdef RBDOOM_DIRECTOR
+		if( clientNum == 0 ) director::Carry( persistentPlayerInfo[ clientNum ] );
+#endif
 	}
 
 	return persistentPlayerInfo[ clientNum ];
@@ -1114,6 +1132,9 @@ idGameLocal::LocalMapRestart
 */
 void idGameLocal::LocalMapRestart()
 {
+#ifdef RBDOOM_DIRECTOR
+	director::ClearLights();
+#endif
 	int i, latchSpawnCount;
 
 	Printf( "----------- Game Map Restart ------------\n" );
@@ -1634,6 +1655,9 @@ bool idGameLocal::InitFromSaveGame( const char* mapName, idRenderWorld* renderWo
 	idEvent::Restore( &savegame );
 
 	savegame.RestoreObjects();
+#ifdef RBDOOM_DIRECTOR
+	director::Restored( mapFile );
+#endif
 
 	mpGame.Reset();
 	mpGame.Precache();
@@ -1704,6 +1728,9 @@ idGameLocal::MapShutdown
 */
 void idGameLocal::MapShutdown()
 {
+#ifdef RBDOOM_DIRECTOR
+	director::ClearLights();
+#endif
 	Printf( "--------- Game Map Shutdown ----------\n" );
 
 	gamestate = GAMESTATE_SHUTDOWN;
@@ -2842,6 +2869,9 @@ void idGameLocal::RunFrame( idUserCmdMgr& cmdMgr, gameReturn_t& ret )
 			idEvent::ServiceFastEvents();
 			SelectTimeGroup( false );
 
+#ifdef RBDOOM_DIRECTOR
+	director::Frame();
+#endif
 #ifdef RBDOOM_DOOR_SYNC
 			if( !common->IsMultiplayer() && !inCinematic && ( framenum & 15 ) == 0 )
 			{
@@ -4136,6 +4166,9 @@ void idGameLocal::SpawnMapEntities()
 		}
 	}
 
+#ifdef RBDOOM_DIRECTOR
+	director::Start( mapFile, persistentPlayerInfo[0] );
+#endif
 	Printf( "...%i entities spawned, %i inhibited\n\n", num, inhibit );
 }
 

@@ -32,6 +32,7 @@ Choose **RBDOOM Fork** in Setup. The gameplay improvements work with the origina
 | Relaxed weapon pose | Lower a firearm in slow walk mode after a two-second pause. | Set Relax Weapon Pose while walking and Weapon Lowering Time (1–10 s) in Game Options. | Master |
 | Wall clearance | Pull firearms back near obstacles regardless of the walk setting. | Approach a closed door with a shotgun. | Master |
 | Headphone Spatial Audio | Request HRTF on supported devices by default. | Toggle [Headphone Spatial Audio](../modules/headphone-audio/README.md) in System. | Master |
+| Director | Prototype 8 adapts original campaign encounters to player condition and room geometry. It rechecks routes ahead, looks for a safe retreat during waves and remembers repeated nearby deaths across reloads. | [Campaign mode in New Game](../modules/director/README.md) and isolated Delta HD continuation and local diagnostics. Earlier helpers remain separate. Off for ordinary launches. | Preview |
 | Split door recovery | Reopen a stuck half of an unlocked automatic door in single-player. | [Load a split pair](../modules/door-sync/README.md) and leave the doorway to check both leaves close. | Preview |
 | Security camera feeds | Restore the live views on security terminals that showed a black screen in upstream RBDOOM. | In CPU Complex, switch between Lab A Meeting Room and SecMon Entrance. | Master |
 | Weapon Depth of Field | The first 10% near the shoulder gets full blur, fading toward the muzzle. Reloads bring the weapon into focus and soften distant scenery. | [System](../modules/weapon-focus/README.md), enabled by default. Compare walls at 2 and 10 m. | Master |
@@ -45,7 +46,7 @@ Choose **RBDOOM Fork** in Setup. The gameplay improvements work with the origina
 
 See the [HD migration plan](hd-migration.md) for the inventory, implementation order and acceptance checks.
 
-The scripted New Game+ mode remains in the legacy HD prototype. Selecting HD textures does not install that mode. The [encounter director](new-game-plus-director.md) is a proposal.
+The scripted New Game+ mode remains in the legacy HD prototype. Selecting HD textures does not install that mode.
 
 ## Maintenance
 

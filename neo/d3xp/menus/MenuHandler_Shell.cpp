@@ -1469,7 +1469,15 @@ void idMenuHandler_Shell::StartGame( int index )
 {
 	if( index == 0 )
 	{
-		cmdSystem->AppendCommandText( va( "map %s %d\n", "game/mars_city1", 0 ) );
+#ifdef RBDOOM_DIRECTOR
+		if( campaignMode >= 0 )
+		{
+			cmdSystem->AppendCommandText( va( "map game/mars_city1 0 %s\n", campaignMode == 2 ? "director" : "classic" ) );
+			campaignMode = -1;
+			return;
+		}
+#endif
+		cmdSystem->AppendCommandText( "map game/mars_city1 0\n" );
 	}
 	else if( index == 1 )
 	{

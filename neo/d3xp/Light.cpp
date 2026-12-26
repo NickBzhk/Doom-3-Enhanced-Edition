@@ -33,6 +33,10 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "Game_local.h"
 
+#ifdef RBDOOM_DIRECTOR
+#include "../../modules/director/atmosphere.h"
+#endif
+
 /*
 ===============================================================================
 
@@ -898,14 +902,19 @@ idLight::PresentLightDefChange
 */
 void idLight::PresentLightDefChange()
 {
+	const renderLight_t* light = &renderLight;
+#ifdef RBDOOM_DIRECTOR
+	renderLight_t dimmed;
+	light = director::LightForPresentation( *this, dimmed );
+#endif
 	// let the renderer apply it to the world
 	if( ( lightDefHandle != -1 ) )
 	{
-		gameRenderWorld->UpdateLightDef( lightDefHandle, &renderLight );
+		gameRenderWorld->UpdateLightDef( lightDefHandle, light );
 	}
 	else
 	{
-		lightDefHandle = gameRenderWorld->AddLightDef( &renderLight );
+		lightDefHandle = gameRenderWorld->AddLightDef( light );
 	}
 }
 

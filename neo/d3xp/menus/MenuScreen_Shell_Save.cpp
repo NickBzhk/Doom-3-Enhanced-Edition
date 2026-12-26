@@ -28,6 +28,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "precompiled.h"
 #pragma hdrstop
 #include "../Game_local.h"
+#include "../../../modules/director/menu.h"
 
 
 const static int NUM_SAVE_OPTIONS = 10;
@@ -143,7 +144,7 @@ void idMenuScreen_Shell_Save::UpdateSaveEnumerations()
 	sortedSaves = saveGameInfo;
 	idList< idList< idStr, TAG_IDLIB_LIST_MENU >, TAG_IDLIB_LIST_MENU > saveList;
 	int newSaveOffset = 1;
-	bool hasAutosave = false;
+
 
 	if( session->GetSaveGameManager().IsWorking() )
 	{
@@ -160,16 +161,8 @@ void idMenuScreen_Shell_Save::UpdateSaveEnumerations()
 	else
 	{
 
-		for( int i = 0; i < saveGameInfo.Num(); ++i )
-		{
-			if( saveGameInfo[i].slotName.Icmp( "autosave" ) == 0 )
-			{
-				hasAutosave = true;
-				break;
-			}
-		}
 
-		if( saveGameInfo.Num() == MAX_SAVEGAMES || ( !hasAutosave && saveGameInfo.Num() == MAX_SAVEGAMES - 1 ) )
+		if( !director::HasRoomForManualSave( saveGameInfo ) )
 		{
 			newSaveOffset = 0;
 		}
@@ -188,7 +181,7 @@ void idMenuScreen_Shell_Save::UpdateSaveEnumerations()
 			for( int slot = 0; slot < sortedSaves.Num(); ++slot )
 			{
 				const idSaveGameDetails& details = sortedSaves[slot];
-				if( details.slotName.Icmp( "autosave" ) == 0 )
+				if( director::IsAutosave( details.slotName ) )
 				{
 					sortedSaves.RemoveIndex( slot );
 					slot--;
@@ -210,14 +203,17 @@ void idMenuScreen_Shell_Save::UpdateSaveEnumerations()
 				}
 				else
 				{
-					if( details.slotName.Icmp( "autosave" ) == 0 )
+					if( director::IsAutosave( details.slotName ) )
 					{
 						slotSaveName.Append( S_COLOR_YELLOW );
 					}
-					else if( details.slotName.Icmp( "quick" ) == 0 )
+					else if( director::IsQuickSave( details.slotName ) )
 					{
 						slotSaveName.Append( S_COLOR_ORANGE );
 					}
+#ifdef RBDOOM_DIRECTOR
+					if( details.descriptors.GetInt( "directorMode" ) == 2 ) slotSaveName.Append( "[Director] " );
+#endif
 					slotSaveName.Append( details.GetMapName() );
 				}
 			}
@@ -344,17 +340,8 @@ void idMenuScreen_Shell_Save::SaveGame( int index )
 	const saveGameDetailsList_t& saveGameInfo = session->GetSaveGameManager().GetEnumeratedSavegames();
 	int newSaveOffset = 1;
 
-	bool hasAutosave = false;
-	for( int i = 0; i < saveGameInfo.Num(); ++i )
-	{
-		if( saveGameInfo[i].slotName.Icmp( "autosave" ) == 0 )
-		{
-			hasAutosave = true;
-			break;
-		}
-	}
 
-	if( saveGameInfo.Num() == MAX_SAVEGAMES || ( ( saveGameInfo.Num() == MAX_SAVEGAMES - 1 ) && !hasAutosave ) )
+	if( !director::HasRoomForManualSave( saveGameInfo ) )
 	{
 		newSaveOffset = 0;
 	}
@@ -370,7 +357,7 @@ void idMenuScreen_Shell_Save::SaveGame( int index )
 		{
 			const idSaveGameDetails& details = saveGameInfo[slot];
 
-			if( details.slotName.Icmp( "autosave" ) == 0 )
+			if( director::IsAutosave( details.slotName ) )
 			{
 				continue;
 			}
@@ -487,18 +474,9 @@ void idMenuScreen_Shell_Save::DeleteGame( int index )
 		idMenuScreen_Shell_Save* screen;
 	};
 
-	bool hasAutosave = false;
 	const saveGameDetailsList_t& saveInfo = session->GetSaveGameManager().GetEnumeratedSavegames();
-	for( int i = 0; i < saveInfo.Num(); ++i )
-	{
-		if( saveInfo[i].slotName.Icmp( "autosave" ) == 0 )
-		{
-			hasAutosave = true;
-			break;
-		}
-	}
 
-	if( ( saveInfo.Num() < MAX_SAVEGAMES - 1 ) || ( ( saveInfo.Num() == MAX_SAVEGAMES - 1 ) && hasAutosave ) )
+	if( director::HasRoomForManualSave( saveInfo ) )
 	{
 		index--;	// Subtract 1 from the index for 'New Game'
 	}

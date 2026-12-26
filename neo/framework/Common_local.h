@@ -478,7 +478,10 @@ public:	// These are public because they are called directly by static functions
 	}
 
 	// loads a map and starts a new game on it
-	void	StartNewGame( const char* mapName, bool devmap, int gameMode );
+	void	StartNewGame( const char* mapName, bool devmap, int gameMode, int campaignMode = -1 );
+#ifdef RBDOOM_DIRECTOR
+	const char* CampaignSaveSlot( const char* name );
+#endif
 	void	LeaveGame();
 
 	// localization

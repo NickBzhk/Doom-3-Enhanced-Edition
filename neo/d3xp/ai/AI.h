@@ -282,6 +282,9 @@ public:
 	void					Spawn();
 	void					HeardSound( idEntity* ent, const char* action );
 	idActor*					GetEnemy() const;
+#ifdef RBDOOM_DIRECTOR
+	int						LastAttackTime() const { return lastAttackTime; }
+#endif
 	void					TalkTo( idActor* actor );
 	talkState_t				GetTalkState() const;
 

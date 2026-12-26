@@ -651,6 +651,11 @@ class idMenuScreen_Shell_Difficulty : public idMenuScreen
 public:
 	idMenuScreen_Shell_Difficulty() :
 		nightmareUnlocked( false ),
+#ifdef RBDOOM_DIRECTOR
+		selectingCampaignMode( false ),
+		modeDescriptionCharacter( -1 ),
+		secondOptionY( 0.0f ),
+#endif
 		options( NULL ),
 		btnBack( NULL )
 	{
@@ -661,6 +666,15 @@ public:
 	virtual void				HideScreen( const mainMenuTransition_t transitionType );
 	virtual bool				HandleAction( idWidgetAction& action, const idWidgetEvent& event, idMenuWidget* widget, bool forceHandled = false );
 private:
+	void						SetOptions( bool campaignModes );
+	void						SelectInitialDifficulty();
+#ifdef RBDOOM_DIRECTOR
+	void						ShowCampaignOptions();
+	void						UpdateModeDescriptions();
+	bool						selectingCampaignMode;
+	int							modeDescriptionCharacter;
+	float						secondOptionY;
+#endif
 	bool						nightmareUnlocked;
 	idMenuWidget_DynamicList* 	options;
 	idMenuWidget_Button*		btnBack;

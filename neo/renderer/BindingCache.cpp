@@ -56,7 +56,8 @@ nvrhi::BindingSetHandle BindingCache::GetCachedBindingSet( const nvrhi::BindingS
 	for( int i = bindingHash.First( hash ); i != -1; i = bindingHash.Next( i ) )
 	{
 		nvrhi::BindingSetHandle bindingSet = bindingSets[i];
-		if( *bindingSet->getDesc() == desc )
+		// Layout participates in the hash, but different layouts can share a bucket.
+		if( bindingSet->getLayout() == layout && *bindingSet->getDesc() == desc )
 		{
 			result = bindingSet;
 			break;
@@ -67,7 +68,7 @@ nvrhi::BindingSetHandle BindingCache::GetCachedBindingSet( const nvrhi::BindingS
 
 	if( result )
 	{
-		assert( result->getDesc() && *result->getDesc() == desc );
+		assert( result->getLayout() == layout && result->getDesc() && *result->getDesc() == desc );
 	}
 
 	return result;
@@ -85,7 +86,8 @@ nvrhi::BindingSetHandle BindingCache::GetOrCreateBindingSet( const nvrhi::Bindin
 	for( int i = bindingHash.First( hash ); i != -1; i = bindingHash.Next( i ) )
 	{
 		nvrhi::BindingSetHandle bindingSet = bindingSets[i];
-		if( *bindingSet->getDesc() == desc )
+		// Layout participates in the hash, but different layouts can share a bucket.
+		if( bindingSet->getLayout() == layout && *bindingSet->getDesc() == desc )
 		{
 			result = bindingSet;
 			break;
@@ -108,7 +110,7 @@ nvrhi::BindingSetHandle BindingCache::GetOrCreateBindingSet( const nvrhi::Bindin
 
 	if( result )
 	{
-		assert( result->getDesc() && *result->getDesc() == desc );
+		assert( result->getLayout() == layout && result->getDesc() && *result->getDesc() == desc );
 	}
 
 	return result;

@@ -31,6 +31,9 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "Game_local.h"
 
+#ifdef RBDOOM_DIRECTOR
+#include "../../modules/director/hooks.h"
+#endif
 
 /***********************************************************************
 
@@ -2541,6 +2544,13 @@ void idActor::Damage( idEntity* inflictor, idEntity* attacker, const idVec3& dir
 		{
 			health = damageCap;
 		}
+
+#ifdef RBDOOM_DIRECTOR
+		if( oldHealth > 0 && health < oldHealth )
+		{
+			director::Damaged( this, inflictor, attacker, damageDefName, oldHealth - Max( 0, health ), health <= 0 );
+		}
+#endif
 
 		if( health <= 0 )
 		{

@@ -353,6 +353,9 @@ public:
 		timeRemaining( 0 ),
 		nextPeerUpdateMs( 0 ),
 		newGameType( 0 ),
+#ifdef RBDOOM_DIRECTOR
+		campaignMode( -1 ),
+#endif
 		inGame( false ),
 		showingIntro( false ),
 		continueWaitForEnumerate( false ),
@@ -420,6 +423,10 @@ public:
 	{
 		return newGameType;
 	}
+#ifdef RBDOOM_DIRECTOR
+	void					SetCampaignMode( int mode ) { campaignMode = mode; }
+	int						GetCampaignMode() const { return campaignMode; }
+#endif
 	void					SetInGame( bool val )
 	{
 		inGame = val;
@@ -477,6 +484,9 @@ private:
 	int						timeRemaining;
 	int						nextPeerUpdateMs;
 	int						newGameType;
+#ifdef RBDOOM_DIRECTOR
+	int						campaignMode;
+#endif
 	bool					inGame;
 	bool					showingIntro;
 	bool					continueWaitForEnumerate;

@@ -4168,6 +4168,66 @@ bool idDoor::IsNoTouch()
 	return noTouch;
 }
 
+#ifdef RBDOOM_DIRECTOR
+namespace director
+{
+bool BlockDoorTouch( idDoor* door, idEntity* other );
+void DoorAmbushTouch( idDoor* door, idEntity* other );
+}
+
+qhandle_t idDoor::DirectorDoorPortal( bool closedOnly ) const
+{
+	if( moveMaster != this || !trigger || !trigger->IsEnabled() ||
+			( moverState != MOVER_POS1 && ( closedOnly || moverState != MOVER_POS2 ) ) )
+	{
+		return 0;
+	}
+
+	qhandle_t portal = 0;
+	int leaves = 0;
+	for( const idMover_Binary* part = this; part; part = part->GetActivateChain() )
+	{
+		if( ++leaves > 2 || part->GetType() != &idDoor::Type || part->GetMoveMaster() != this )
+		{
+			return 0;
+		}
+		const idDoor* door = static_cast<const idDoor*>( part );
+		if( !door->spawnArgs.GetBool( "dir_plain_door" ) || door->IsHidden() || !door->enabled ||
+				door->noTouch || door->crusher || door->playerOnly || door->aas_area_closed ||
+				door->spawnArgs.GetInt( "locked" ) || door->syncLock.Length() || door->requires.Length() ||
+				door->buddyStr.Length() || door->companionDoor || door->GetBindMaster() || door->move_thread ||
+				door->blocked || door->wait <= 0.0f || door->duration <= 0 || door->targets.Num() ||
+				door->HasSignal( SIG_TOUCH ) || door->HasSignal( SIG_TRIGGER ) ||
+				door->HasSignal( SIG_MOVER_POS1 ) || door->HasSignal( SIG_MOVER_POS2 ) ||
+				door->HasSignal( SIG_MOVER_1TO2 ) || door->HasSignal( SIG_MOVER_2TO1 ) ||
+				door->moverState != moverState ||
+				!door->GetPhysics()->GetOrigin().Compare( moverState == MOVER_POS1 ? door->pos1 : door->pos2, 0.1f ) )
+		{
+			return 0;
+		}
+		if( door->areaPortal )
+		{
+			if( portal && portal != door->areaPortal ) return 0;
+			portal = door->areaPortal;
+		}
+	}
+	return portal;
+}
+
+bool idDoor::DirectorDoorSweepClear( const idBounds& bounds ) const
+{
+	// Call only after DirectorDoorPortal has screened the closed assembly.
+	for( const idMover_Binary* part = this; part; part = part->GetActivateChain() )
+	{
+		const idDoor* leaf = static_cast<const idDoor*>( part );
+		idBounds sweep = leaf->GetPhysics()->GetAbsBounds();
+		sweep.AddBounds( sweep + ( leaf->pos2 - leaf->pos1 ) );
+		if( sweep.Expand( 4.0f ).IntersectsBounds( bounds ) ) return false;
+	}
+	return true;
+}
+#endif
+
 /*
 ================
 idDoor::AllowPlayerOnly
@@ -4468,6 +4528,10 @@ void idDoor::Event_Touch( idEntity* other, trace_t* trace )
 		{
 			if( AllowPlayerOnly( other ) )
 			{
+#ifdef RBDOOM_DIRECTOR
+				if( director::BlockDoorTouch( this, other ) ) return;
+				if( GetMoverState() == MOVER_POS1 ) director::DoorAmbushTouch( this, other );
+#endif
 				Use( this, other );
 			}
 		}

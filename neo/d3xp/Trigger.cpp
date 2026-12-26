@@ -30,6 +30,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "Game_local.h"
+#ifdef RBDOOM_DIRECTOR
+#include "../../modules/director/hooks.h"
+#endif
 
 
 /*
@@ -449,7 +452,12 @@ idTrigger_Multi::TriggerAction
 */
 void idTrigger_Multi::TriggerAction( idEntity* activator )
 {
-	ActivateTargets( triggerWithSelf ? this : activator );
+#ifdef RBDOOM_DIRECTOR
+	if( !director::Rest( this, activator ) )
+#endif
+	{
+		ActivateTargets( triggerWithSelf ? this : activator );
+	}
 	CallScript();
 
 	if( wait >= 0 )

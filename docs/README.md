@@ -10,7 +10,7 @@ Check the current branch, working tree and selected executable. Local builds, pa
 | Why did an achievement fail to unlock? | [Gameplay events](engine-findings.md#steam-achievements) |
 | Why did we choose this architecture? | [Decisions and tradeoffs](decisions.md) |
 | Which legacy HD features should move to the fork? | [Migration plan](hd-migration.md) |
-| What is planned for New Game+? | [Encounter director proposal](new-game-plus-director.md) |
+| How does the adaptive campaign pilot work? | [Director specification](director-spec.md), [development journal](director-journal.md) and [playtest guide](../modules/director/README.md) |
 
 ## Keeping context across sessions
 
