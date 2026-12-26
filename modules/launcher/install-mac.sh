@@ -35,8 +35,9 @@ fi
 [[ "$1" == launcher ]]
 mkdir -p "$apps"
 source_app=$2
-name=${3-DOOM 3 BFG}
-previous=${4-DOOM 3 BFG}
+default_name="Doom 3 Enhanced Edition"
+name=${3-$default_name}
+previous=${4-$default_name}
 for value in "$name" "$previous"; do
   case "$value" in ""|.*|*/*|*:*|*.[aA][pP][pP]|*[[:cntrl:]]*) exit 12;; esac
 done

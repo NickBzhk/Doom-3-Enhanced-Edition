@@ -1,4 +1,4 @@
-# RBDOOM-3-BFG for macOS
+# Doom 3 Enhanced Edition
 
 **What would DOOM 3 feel like if id Software remastered it today?**
 
@@ -26,7 +26,7 @@ You’ll need your own copy of **DOOM 3 BFG Edition**. Retail game files and thi
 1. Open **RBDOOM Setup.app**. If you downloaded the source ZIP, [build Setup first](modules/launcher/README.md#mac-setup).
 2. Select your game files or choose **Get files from Steam**. Keep **RBDOOM Fork** selected on Apple Silicon. If prompted, install Mac Source Ports for the required resources.
 3. Choose your Steam and HD options, enter an app name and click **Install to Applications**.
-4. Open **DOOM 3 BFG** or the name you chose in Applications. Run **RBDOOM Setup.app** again to change settings.
+4. In Applications, open **Doom 3 Enhanced Edition** or the name you chose. Run **RBDOOM Setup.app** again to change settings.
 
 [Setup and troubleshooting](modules/launcher/README.md) · [Apple Silicon build notes](modules/engine/README.md) · [Steam integration](modules/launcher/STEAM.md)
 
@@ -34,7 +34,7 @@ You’ll need your own copy of **DOOM 3 BFG Edition**. Retail game files and thi
 
 **Contributions are welcome.** We’d especially appreciate help measuring level load and reload times, improving rendering performance and testing Setup on different Macs. Windows and Linux contributions are welcome too.
 
-[Submit a pull request to this fork](https://github.com/NickBzhk/RBDOOM-3-BFG-Enhanced-Edition/compare). For performance changes, include the hardware, resolution, map and before-and-after timings so others can reproduce your results. See the [contributor guide](AGENTS.md) for how we keep features modular and compatible with upstream.
+[Submit a pull request to this fork](https://github.com/NickBzhk/Doom-3-Enhanced-Edition/compare). For performance changes, include the hardware, resolution, map and before-and-after timings so others can reproduce your results. See the [contributor guide](AGENTS.md) for how we keep features modular and compatible with upstream.
 
 ---
 

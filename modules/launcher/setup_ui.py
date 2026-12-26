@@ -16,7 +16,7 @@ FROZEN = getattr(sys, "frozen", False)
 BUNDLE = Path(sys.executable).parents[2] if FROZEN and sys.platform == "darwin" else None
 
 
-DEFAULT_NAME = "DOOM 3 BFG"
+DEFAULT_NAME = "Doom 3 Enhanced Edition"
 PLAY_ID = "io.github.nickbzhk.rbdoom-play"
 
 

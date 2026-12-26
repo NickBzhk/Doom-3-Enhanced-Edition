@@ -1,5 +1,11 @@
 # Decisions and tradeoffs
 
+## Project name
+
+**Accepted.** The official name of this independent community project is **Doom 3 Enhanced Edition**. Use it in the [README](../README.md) and release notes. Reserve *DOOM 3 BFG Edition* for the retail game and *RBDOOM-3-BFG* for the upstream engine and existing repository identifiers.
+
+On macOS, [Setup](../modules/launcher/README.md) defaults to **Doom 3 Enhanced Edition** for new installations. Keep saved names on subsequent runs so an update preserves the player’s shortcut. The installer remains **RBDOOM Setup.app**. Bundle identifiers and save paths stay unchanged.
+
 ## Accepted — Keep fork features optional
 
 Small upstream hooks delegate to [independent modules](../AGENTS.md#module-boundaries). This simplifies upstream merges and lets contributors test the original path. A module compiled out of the executable cannot be enabled by changing a setting. Verify both builds when changing a hook.

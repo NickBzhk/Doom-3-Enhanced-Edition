@@ -343,7 +343,12 @@ class WizardTests(unittest.TestCase):
             setup = Launcher()
             setup.go(1)
             setup.go(3)
-            self.assertEqual(setup.app_name.text(), DEFAULT_NAME)
+            self.assertEqual(setup.app_name.text(), "Doom 3 Enhanced Edition")
+            with patch("launcher.Setup") as install:
+                install.return_value.run.return_value = False
+                setup.advance()
+                self.assertEqual(install.call_args.args[-3:], (DEFAULT_NAME, DEFAULT_NAME, str(self.engine)))
+                self.assertFalse(self.settings.contains("appName"))
             for name in ("   ", "../test", ".hidden", "bad:name", "game.app", "A" * 181):
                 setup.app_name.setText(name)
                 self.assertFalse(setup.next.isEnabled(), name)

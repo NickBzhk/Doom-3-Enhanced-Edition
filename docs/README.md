@@ -1,4 +1,4 @@
-# Fork guide
+# Doom 3 Enhanced Edition project guide
 
 Check the current branch, working tree and selected executable. Local builds, packaged runtimes and installed apps can be different revisions.
 

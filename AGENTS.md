@@ -1,4 +1,6 @@
-# Working on this RBDOOM-3-BFG fork
+# Working on Doom 3 Enhanced Edition
+
+Use **Doom 3 Enhanced Edition** with this spelling and capitalization in project documentation and release notes. Keep technical identifiers and existing UI labels exact when giving instructions. See the [naming decision](docs/decisions.md#project-name).
 
 Keep the fork independently releasable and compatible with upstream. Use English for all new game and launcher text, errors, documentation, agent instructions, code comments, commits and release notes until another language is explicitly supported. Preserve existing upstream translations.
 
@@ -16,7 +18,7 @@ Read this shared guide first. If `AGENTS.local.md` exists beside it, read that f
 
 ## Git workflow
 
-- `origin` is NickBzhk/RBDOOM-3-BFG. `upstream` is RobertBeckebans/RBDOOM-3-BFG. Check the remotes, current branch, base commit and local changes before editing. Add the upstream fetch remote if missing. Preserve unrelated edits.
+- `origin` is NickBzhk/Doom-3-Enhanced-Edition. `upstream` is RobertBeckebans/RBDOOM-3-BFG. Check the remotes, current branch, base commit and local changes before editing. Add the upstream fetch remote if missing. Preserve unrelated edits.
 - Keep accepted fork changes on `master`. Use topic branches based on the current fork for new work. Never push directly to upstream.
 - Fetch upstream/master and inspect divergence before merging into a dedicated sync branch. Verify the original build first, then enable the fork modules. Do not overwrite the fork's history to synchronize it.
 - For upstream contributions, branch from upstream/master and cherry-pick only self-contained commits. Include the trigger, effect, tested platforms and limitations in the PR. Keep personal balance changes and local packaging separate. Reconcile merged upstream implementations on the next sync.

@@ -19,7 +19,7 @@ Choose **RBDOOM Fork** in Setup. The gameplay improvements work with the origina
 | --- | --- | --- | --- |
 | Guided installation | Setup discovers existing data, accepts a folder or guides Steam Console downloads in six game languages. | [Setup](../modules/launcher/README.md) → Get files from Steam | Master |
 | Engine selection | Use our native Apple Silicon package or switch to Original RBDOOM while sharing local resources. | [Select the engine](../modules/engine/README.md) in Setup. | Master |
-| Direct Mac launch | Install a named app with a Dock icon. Later launches skip Setup. | Open the installed app in Applications. Rerun [Setup](../modules/launcher/README.md) to change settings. | Master |
+| Direct Mac launch | Install a Mac app with a Dock icon. The default name is **Doom 3 Enhanced Edition**. Later launches skip Setup. | Open the installed app in Applications. Rerun [Setup](../modules/launcher/README.md) to change settings. | Master |
 | Optional HD visuals | Mount D3HDP BFG Lite visuals with separate profiles. No pack is bundled. | [Choose a folder or import a ZIP](../modules/launcher/README.md). | Master |
 | Steam session | Restore retail playtime, presence and overlay through the Mac launch path for either engine. | Enable [Steam features](../modules/launcher/README.md) with a licensed account. Check each function separately. | Master |
 | Steam achievements | Forward earned gameplay awards to Steam from the fork. Retail already has achievements. | Select the fork and enable Steam. See [eligibility](../modules/achievements/README.md). | Master |
